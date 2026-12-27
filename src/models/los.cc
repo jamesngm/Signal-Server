@@ -278,6 +278,13 @@ namespace {
             // Update print
             spdlog::info("[{: 3d}%] Processing {}/{} points", int(points_processed * 100 / total_points), points_processed, total_points);
         }
+
+        // The totals above are estimates, so the counters can reach them while
+        // workers are still plotting. Join the workers before the caller frees
+        // their ranges or reads the results.
+        for (auto& f : futures)
+            f.get();
+        futures.clear();
     }
 }
 
